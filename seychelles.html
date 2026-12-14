@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Seychelles 2027 · Anniversary · Praslin · Mahé</title>
+<style>
+  :root {
+    --bg: #000;
+    --fg: #f5f5f7;
+    --muted: #8e8e93;
+    --card: rgba(255,255,255,0.07);
+    --card-border: rgba(255,255,255,0.11);
+    --ease: cubic-bezier(.22,.9,.24,1);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; background: var(--bg); color: var(--fg); font-family: var(--font);
+    overflow: hidden; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a { color: inherit; }
+
+  .deck { position: fixed; inset: 0; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(64px + var(--safe-t)) max(20px, var(--safe-r)) 0 max(20px, var(--safe-l));
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    background:
+      radial-gradient(110vmax 80vmax at 0% 0%, color-mix(in srgb, var(--g1) 55%, transparent), transparent 60%),
+      radial-gradient(110vmax 80vmax at 100% 100%, color-mix(in srgb, var(--g2) 45%, transparent), transparent 60%),
+      var(--bg);
+    opacity: 0; visibility: hidden; transform: translateX(8%);
+    transition: opacity .6s var(--ease), transform .7s var(--ease), visibility 0s linear .7s;
+  }
+  .slide { scrollbar-width: none; }
+  .slide::-webkit-scrollbar { display: none; }
+  .slide::before, .slide::after { content: ""; flex: 1 0 0; }
+  .slide::after { min-height: calc(110px + var(--safe-b)); }
+  body::after {
+    content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(110px + var(--safe-b));
+    background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.65)); pointer-events: none; z-index: 9;
+  }
+  .slide > * { max-width: 100%; }
+  .slide.prev { transform: translateX(-8%); }
+  .slide.active { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; z-index: 2; }
+
+  .r { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .9s var(--ease); }
+  .slide.active .r { opacity: 1; transform: none; }
+  .slide.active .r:nth-child(1) { transition-delay: .10s; }
+  .slide.active .r:nth-child(2) { transition-delay: .20s; }
+  .slide.active .r:nth-child(3) { transition-delay: .30s; }
+  .slide.active .r:nth-child(4) { transition-delay: .40s; }
+  .slide.active .r:nth-child(5) { transition-delay: .50s; }
+  .slide.active .r:nth-child(6) { transition-delay: .60s; }
+
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent, var(--muted)); margin-bottom: .9rem; text-align: center; }
+  h1 { font-size: clamp(52px, 17vw, 180px); font-weight: 700; letter-spacing: -.045em; line-height: .95; text-align: center; }
+  h2 { font-size: clamp(34px, 9vw, 96px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; text-align: center; }
+  .sub { font-size: clamp(17px, 4.4vw, 30px); font-weight: 500; color: var(--muted); text-align: center; max-width: 900px; line-height: 1.35; margin-top: 1rem; letter-spacing: -.01em; }
+  .grad { background: linear-gradient(100deg, var(--c1, #fff), var(--c2, #aaa)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .creole { font-size: 16px; color: var(--muted); letter-spacing: .28em; margin-top: 1.6rem; text-align: center; }
+
+  .hero h1 { font-size: clamp(56px, 18vw, 200px); }
+  .hero .dates { margin-top: 1.6rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; font-size: 15px; font-weight: 500; }
+  .pill { border: 1px solid var(--card-border); background: var(--card); border-radius: 999px; padding: .55em 1.1em; white-space: nowrap; }
+  .swipe { margin-top: 2.4rem; font-size: 13px; color: var(--muted); letter-spacing: .04em; display: flex; align-items: center; gap: .5em; }
+  .swipe b { display: inline-block; font-weight: 400; animation: nudge 1.8s var(--ease) infinite; }
+  @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+
+  .route { display: flex; flex-direction: column; width: 100%; max-width: 440px; margin-top: 2rem; position: relative; }
+  .route::before {
+    content: ""; position: absolute; left: 11px; top: 46px; bottom: 46px; width: 2px;
+    background: linear-gradient(180deg, #40c8ff, #30d158, #ff9f0a, #ff6482);
+    transform-origin: top; transform: scaleY(0); transition: transform 1.4s var(--ease) .4s;
+  }
+  .slide.active .route::before { transform: none; }
+  .stop {
+    display: grid; grid-template-columns: 24px 1fr auto; column-gap: 16px; align-items: center;
+    grid-template-areas: "dot city nights" "dot local nights" "dot when nights";
+    padding: 14px 0;
+  }
+  .stop .dot { grid-area: dot; width: 24px; height: 24px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 5px rgba(0,0,0,.6), 0 0 22px var(--c); position: relative; }
+  .stop .city { grid-area: city; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  .stop .local { grid-area: local; color: var(--muted); font-size: 13px; }
+  .stop .when { grid-area: when; font-size: 14px; margin-top: .15rem; }
+  .stop .nights { grid-area: nights; font-size: 42px; font-weight: 700; letter-spacing: -.03em; color: var(--c); line-height: 1; text-align: right; }
+  .stop .nights small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-top: .2rem; }
+
+  .legs { width: 100%; max-width: 1100px; margin-top: 2rem; display: flex; flex-direction: column; gap: 10px; }
+  .leg {
+    display: grid; grid-template-columns: 1fr auto; grid-template-areas: "d price" "path path" "carrier carrier";
+    gap: .3rem 1rem; align-items: center; padding: 1rem 1.2rem; border-radius: 20px;
+    background: var(--card); border: 1px solid var(--card-border);
+  }
+  .leg .d { grid-area: d; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .leg .path { grid-area: path; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+  .leg .path span { color: var(--muted); margin: 0 .4em; }
+  .leg .carrier { grid-area: carrier; color: var(--muted); font-size: 13px; line-height: 1.35; }
+  .leg .price { grid-area: price; font-size: 18px; font-weight: 700; text-align: right; }
+  .leg.main { background: linear-gradient(120deg, rgba(64,200,255,.22), rgba(48,209,88,.10)); }
+
+  .city-hero h1 { font-size: clamp(56px, 15vw, 260px); }
+  .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 2rem; margin-top: 2rem; }
+  .fact { text-align: center; }
+  .fact b { display: block; font-size: clamp(24px, 3.4vw, 52px); font-weight: 700; letter-spacing: -.03em; }
+  .fact span { color: var(--muted); font-size: clamp(12px, 1.1vw, 16px); font-weight: 500; }
+
+  .stays { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; max-width: 1320px; margin-top: 1.6rem; }
+  .stays.n1 { max-width: 420px; }
+  .stay {
+    display: flex; flex-direction: column; padding: 1.1rem 1.2rem 1.15rem; border-radius: 22px;
+    background: var(--card); border: 1px solid var(--card-border); text-decoration: none;
+    transition: transform .5s var(--ease), background .4s, border-color .4s;
+  }
+  .stay:active { transform: scale(.98); }
+  .stay .top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: 22px; }
+  .stay .type { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .stay .name { font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin-top: .45rem; }
+  .stay .meta { color: var(--muted); font-size: 14px; margin-top: .3rem; line-height: 1.4; }
+  .stay .foot { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: .9rem; }
+  .stay .price { font-size: 30px; font-weight: 700; letter-spacing: -.035em; }
+  .stay .price small { font-size: 14px; color: var(--muted); font-weight: 500; letter-spacing: 0; margin-left: .25em; }
+  .stay .cta { font-size: 15px; font-weight: 500; color: #2997ff; white-space: nowrap; }
+  .stay .cta::after { content: " ›"; }
+  .badges { display: flex; gap: 6px; }
+  .badge { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: .35em .75em; border-radius: 999px; }
+  .badge.value { background: rgba(48,209,88,.16); color: #30d158; }
+  .badge.mid { background: rgba(41,151,255,.18); color: #2997ff; }
+
+  .tiers { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 1.6rem; width: 100%; max-width: 1080px; }
+  .tier { padding: 1.5rem 1.3rem 1.3rem; border-radius: 26px; background: var(--card); border: 1px solid var(--card-border); }
+  .tier.featured { background: linear-gradient(160deg, rgba(64,200,255,.18), rgba(255,255,255,.04)); border-color: rgba(64,200,255,.38); }
+  .tier .label { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .tier.value .label { color: #30d158; }
+  .tier.featured .label { color: #40c8ff; }
+  .tier .total { font-size: clamp(44px, 12vw, 80px); font-weight: 700; letter-spacing: -.045em; margin-top: .35rem; line-height: 1; }
+  .tier .total small { display: block; font-size: 14px; color: var(--muted); font-weight: 500; letter-spacing: 0; margin-top: .45rem; }
+  .tier ul { list-style: none; margin-top: 1.2rem; border-top: 1px solid var(--card-border); }
+  .tier li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 14px; line-height: 1.35; }
+  .tier li span:first-child { color: var(--muted); min-width: 0; }
+  .tier li span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tier .group { margin-top: 1rem; color: var(--muted); font-size: 14px; }
+  .tier .group b { color: var(--fg); }
+
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #40c8ff, #30d158); z-index: 11; transition: width .8s var(--ease); }
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10; pointer-events: none;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: calc(14px + var(--safe-t)) max(20px, var(--safe-r)) 14px max(20px, var(--safe-l));
+    background: rgba(0,0,0,.55);
+    backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+  .brand span { color: var(--muted); font-weight: 500; }
+  .counter { color: var(--muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .nav {
+    position: fixed; bottom: calc(14px + var(--safe-b)); left: 50%; transform: translateX(-50%); z-index: 10;
+    display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 999px;
+    background: rgba(28,28,30,.72); border: 1px solid var(--card-border);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  }
+  .nav button { background: none; border: 0; color: var(--fg); font: inherit; font-size: 22px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; transition: background .3s, opacity .3s; }
+  .nav button:disabled { opacity: .3; cursor: default; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.28); transition: width .5s var(--ease), background .4s; }
+  .dots i.on { width: 18px; background: #fff; }
+  .hint { display: none; }
+
+  @media (min-width: 600px) {
+    .stays.n2, .stays.n4 { grid-template-columns: repeat(2, 1fr); }
+    .stays.n3 { grid-template-columns: repeat(3, 1fr); }
+    .creole { font-size: 22px; }
+    .hero .dates { font-size: 18px; }
+  }
+
+  @media (min-width: 960px) {
+    .slide { padding: 9vh 7vw 0; transform: scale(1.04); filter: blur(10px); transition: opacity .9s var(--ease), transform 1.1s var(--ease), filter .9s var(--ease), visibility 0s linear .9s; }
+    .slide.prev { transform: scale(.96); }
+    .slide.active { transform: none; filter: none; }
+    .slide::after { min-height: 13vh; }
+    .eyebrow { font-size: clamp(13px, 1.1vw, 17px); margin-bottom: 1.2rem; }
+    h1 { font-size: clamp(56px, 11vw, 180px); }
+    h2 { font-size: clamp(40px, 6vw, 96px); }
+    .sub { margin-top: 1.4rem; }
+    .swipe { display: none; }
+
+    .route { flex-direction: row; max-width: 900px; margin-top: 4rem; }
+    .route::before { left: 12.5%; right: 12.5%; top: 11px; bottom: auto; width: auto; height: 2px; background: linear-gradient(90deg, #40c8ff, #30d158, #ff9f0a, #ff6482); transform-origin: left; transform: scaleX(0); }
+    .stop { flex: 1; display: block; text-align: center; padding: 0 1rem; }
+    .stop .dot { margin: 0 auto 1.6rem; }
+    .stop .city { font-size: clamp(26px, 2.6vw, 40px); }
+    .stop .local { font-size: 16px; margin-top: .3rem; }
+    .stop .when { font-size: 17px; margin-top: 1rem; }
+    .stop .nights { text-align: center; font-size: clamp(40px, 4vw, 64px); margin-top: .4rem; }
+    .stop .nights small { display: inline; margin-left: .3em; font-size: 13px; }
+
+    .legs { margin-top: 3.5rem; gap: 14px; }
+    .leg { grid-template-columns: 110px 1fr auto auto; grid-template-areas: "d path carrier price"; gap: 2rem; padding: 1.2rem 1.8rem; border-radius: 22px; }
+    .leg .d, .leg .carrier { font-size: 15px; }
+    .leg .path, .leg .price { font-size: clamp(20px, 1.8vw, 26px); }
+    .leg .price { min-width: 120px; }
+
+    .facts { gap: 5rem; margin-top: 3rem; }
+
+    .stays { gap: 18px; margin-top: 3rem; }
+    .stays.n2 { grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; }
+    .stays.n3 { grid-template-columns: repeat(3, 1fr); }
+    .stay { padding: 1.6rem 1.5rem 1.5rem; border-radius: 28px; min-height: 300px; }
+    .stay .name { font-size: clamp(20px, 1.7vw, 26px); margin-top: .7rem; }
+    .stay .meta { font-size: 15px; margin-top: .6rem; }
+    .stay .foot { flex-direction: column; align-items: flex-start; gap: .9rem; margin-top: auto; padding-top: 1.6rem; }
+    .stay .price { font-size: clamp(34px, 3vw, 46px); }
+
+    .tiers { grid-template-columns: repeat(2, minmax(0, 520px)); justify-content: center; gap: 22px; margin-top: 3rem; }
+    .tier { padding: 2.2rem 2.2rem 1.8rem; border-radius: 32px; }
+    .tier .total small { display: inline; font-size: 18px; margin: 0 0 0 .3em; }
+    .tier li { font-size: 15px; }
+
+    .topbar { padding: 22px 32px; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0; }
+    body::after { display: none; }
+    .nav { bottom: 28px; gap: 10px; padding: 6px 10px; }
+    .nav button { width: 36px; height: 36px; font-size: 20px; }
+    .dots { gap: 8px; }
+    .dots i { width: 7px; height: 7px; cursor: pointer; }
+    .dots i.on { width: 24px; }
+    .hint { display: block; position: fixed; bottom: 40px; right: 32px; color: var(--muted); font-size: 12px; z-index: 10; letter-spacing: .04em; }
+  }
+
+  @media (hover: hover) {
+    .stay:hover { transform: translateY(-6px); background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.22); }
+    .nav button:not(:disabled):hover { background: rgba(255,255,255,.1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01s !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<header class="topbar"><div class="brand">Seychelles <span>2027</span></div><div class="counter" id="counter"></div></header>
+
+<main class="deck" id="deck">
+
+  <!-- 1. Hero -->
+  <section class="slide hero" style="--g1:#0077b6;--g2:#ff6b6b;">
+    <div class="eyebrow r" style="--accent:#ff8fa3">Our anniversary weekend</div>
+    <h1 class="r"><span class="grad" style="--c1:#fff;--c2:#7ad7ff">Seychelles.</span></h1>
+    <p class="sub r">Granite islands, turquoise lagoons, and 17 April under the palms — just us.</p>
+    <div class="dates r">
+      <span class="pill">15 – 23 Apr 2027</span>
+      <span class="pill">8 nights</span>
+      <span class="pill">2 travellers</span>
+      <span class="pill">♥ 17 April</span>
+    </div>
+    <div class="creole r">Sesel · Praslin · Mahé</div>
+    <div class="swipe r">Swipe to explore <b>→</b></div>
+  </section>
+
+  <!-- 2. Route -->
+  <section class="slide" style="--g1:#023e8a;--g2:#00b4d8;">
+    <div class="eyebrow r" style="--accent:#7ad7ff">The route</div>
+    <h2 class="r">Two islands.<br><span class="grad" style="--c1:#40c8ff;--c2:#30d158">One anniversary escape.</span></h2>
+    <div class="route r">
+      <div class="stop" style="--c:#40c8ff"><div class="dot"></div><div class="city">Arrive</div><div class="local">Mahé · SEZ</div><div class="when">15 Apr</div><div class="nights">✈<small>land</small></div></div>
+      <div class="stop" style="--c:#30d158"><div class="dot"></div><div class="city">Praslin</div><div class="local">Coco de Mer isle</div><div class="when">16 – 19 Apr</div><div class="nights">3<small>nights</small></div></div>
+      <div class="stop" style="--c:#ff9f0a"><div class="dot"></div><div class="city">Mahé</div><div class="local">Capital island</div><div class="when">19 – 23 Apr</div><div class="nights">4<small>nights</small></div></div>
+      <div class="stop" style="--c:#ff6482"><div class="dot"></div><div class="city">Home</div><div class="local">JNB</div><div class="when">23 Apr</div><div class="nights">✈<small>return</small></div></div>
+    </div>
+  </section>
+
+  <!-- 3. Flights -->
+  <section class="slide" style="--g1:#0077b6;--g2:#48cae4;">
+    <div class="eyebrow r" style="--accent:#7ad7ff">Getting there</div>
+    <h2 class="r">Johannesburg to<br><span class="grad" style="--c1:#9fe7ff;--c2:#40c8ff">paradise.</span></h2>
+    <div class="legs r" id="legs"></div>
+  </section>
+
+  <!-- 4. Praslin intro -->
+  <section class="slide city-hero" style="--g1:#007f5f;--g2:#80ed99;">
+    <div class="eyebrow r" style="--accent:#95d5b2">16 – 19 April · 3 nights</div>
+    <h1 class="r"><span class="grad" style="--c1:#b7f5c8;--c2:#40c8ff">Praslin.</span></h1>
+    <p class="sub r">Anniversary weekend. Anse Lazio sunsets, Vallée de Mai rainforest, and barefoot mornings.</p>
+    <div class="facts r">
+      <div class="fact"><b>♥ 17</b><span>Anniversary day</span></div>
+      <div class="fact"><b>3</b><span>Stay options</span></div>
+      <div class="fact"><b>Beach</b><span>Ocean-front picks</span></div>
+    </div>
+  </section>
+
+  <!-- 5. Praslin stays -->
+  <section class="slide" style="--g1:#006d5b;--g2:#2d6a4f;--accent:#95d5b2">
+    <div class="eyebrow r">Where to stay · Praslin</div>
+    <h2 class="r">Ocean-view bases.</h2>
+    <div class="r" data-stays="praslin"></div>
+  </section>
+
+  <!-- 6. Mahé intro -->
+  <section class="slide city-hero" style="--g1:#023e8a;--g2:#ff9f0a;">
+    <div class="eyebrow r" style="--accent:#ffc266">19 – 23 April · 4 nights</div>
+    <h1 class="r"><span class="grad" style="--c1:#7ad7ff;--c2:#ffc266">Mahé.</span></h1>
+    <p class="sub r">Granite peaks, Beau Vallon evenings, and a slower goodbye to the islands.</p>
+    <div class="facts r">
+      <div class="fact"><b>Mahé</b><span>Main island</span></div>
+      <div class="fact"><b>4</b><span>Nights</span></div>
+      <div class="fact"><b>2</b><span>Stay options</span></div>
+    </div>
+  </section>
+
+  <!-- 7. Mahé stays -->
+  <section class="slide" style="--g1:#012a4a;--g2:#c45a00;--accent:#ffc266">
+    <div class="eyebrow r">Where to stay · Mahé</div>
+    <h2 class="r">Private pools or reef views.</h2>
+    <div class="r" data-stays="mahe"></div>
+  </section>
+
+  <!-- 8. Pricing -->
+  <section class="slide" style="--g1:#0077b6;--g2:#30d158;">
+    <div class="eyebrow r" style="--accent:#7ad7ff">The investment</div>
+    <h2 class="r">Two ways to go.</h2>
+    <div class="tiers r" id="tiers"></div>
+  </section>
+
+  <!-- 9. Close -->
+  <section class="slide hero" style="--g1:#ff6b6b;--g2:#0077b6;">
+    <div class="eyebrow r" style="--accent:#ff8fa3">17 April 2027</div>
+    <h1 class="r"><span class="grad" style="--c1:#fff;--c2:#7ad7ff">See you<br>in Sesel.</span></h1>
+    <div class="creole r">Bon voyage · just us</div>
+  </section>
+
+</main>
+
+<nav class="nav">
+  <button id="prevBtn" aria-label="Previous slide">‹</button>
+  <div class="dots" id="dots"></div>
+  <button id="nextBtn" aria-label="Next slide">›</button>
+</nav>
+<div class="hint">← → to navigate · F for fullscreen</div>
+
+<script>
+  const ab = (id, cin, cout) =>
+    `https://www.airbnb.co.za/rooms/${id}?adults=2&check_in=${cin}&check_out=${cout}&guests=2`;
+
+  const STAYS = {
+    praslin: [
+      {
+        id: "terrace",
+        type: "Airbnb",
+        name: "Terrace Sur Lazio",
+        meta: "Ocean-view apartment · Praslin",
+        price: 5000,
+        url: ab("21404550", "2027-04-16", "2027-04-19"),
+      },
+      {
+        id: "katiti",
+        type: "Airbnb",
+        name: "Katiti Beach Suite",
+        meta: "La Pointe Beach Huts · beachfront",
+        price: 6000,
+        url: ab("38863727", "2027-04-16", "2027-04-19"),
+      },
+      {
+        id: "alizes",
+        type: "Airbnb",
+        name: "Villas des Alizes",
+        meta: "Beachfront suites · Praslin",
+        price: 5000,
+        url: ab("31297601", "2027-04-16", "2027-04-19"),
+      },
+    ],
+    mahe: [
+      {
+        id: "redPalm",
+        type: "Airbnb",
+        name: "Red Palm Luxury Villas",
+        meta: "Private pools · Mahé",
+        price: 10000,
+        url: ab("1459882772392229261", "2027-04-19", "2027-04-23"),
+      },
+      {
+        id: "palmReef",
+        type: "Airbnb",
+        name: "Palm & Reef View Apartment",
+        meta: "Palm & reef views · Mahé",
+        price: 6500,
+        url: ab("1416063294071334260", "2027-04-19", "2027-04-23"),
+      },
+    ],
+  };
+
+  const LEGS = [
+    {
+      date: "15 – 23 Apr",
+      from: "JNB",
+      to: "SEZ",
+      carrier: "Ethiopian Airlines · return · Johannesburg ↔ Seychelles",
+      price: 5800,
+      main: true,
+    },
+    {
+      date: "16 Apr",
+      from: "Mahé",
+      to: "Praslin",
+      carrier: "Inter-island ferry or domestic flight",
+      price: null,
+      main: false,
+    },
+    {
+      date: "19 Apr",
+      from: "Praslin",
+      to: "Mahé",
+      carrier: "Inter-island ferry or domestic flight",
+      price: null,
+      main: false,
+    },
+  ];
+
+  const TIERS = [
+    {
+      key: "value",
+      label: "Value",
+      picks: { praslin: "terrace", mahe: "palmReef" },
+    },
+    {
+      key: "featured",
+      label: "Romance",
+      picks: { praslin: "katiti", mahe: "redPalm" },
+    },
+  ];
+
+  const CITY_NAMES = { praslin: "Praslin", mahe: "Mahé" };
+  const rand = n => "R" + n.toLocaleString("en-ZA").replace(/[\u00a0\u202f,]/g, " ");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const linkTarget = matchMedia("(hover: hover) and (pointer: fine)").matches ? ` target="_blank" rel="noopener"` : "";
+  const find = (city, id) => STAYS[city].find(s => s.id === id);
+
+  document.querySelectorAll("[data-stays]").forEach(el => {
+    const city = el.dataset.stays;
+    const list = STAYS[city];
+    el.className = `r stays n${list.length}`;
+    el.innerHTML = list.map(s => {
+      const badges = TIERS.filter(t => t.picks[city] === s.id)
+        .map(t => `<span class="badge ${t.key === "value" ? "value" : "mid"}">${t.label}</span>`).join("");
+      return `<a class="stay" href="${esc(s.url)}"${linkTarget}>
+        <div class="top"><span class="type">${esc(s.type)}</span><span class="badges">${badges}</span></div>
+        <div class="name">${esc(s.name)}</div>
+        <div class="meta">${esc(s.meta)}</div>
+        <div class="foot"><div class="price">${rand(s.price)}<small>pp</small></div><div class="cta">View listing</div></div>
+      </a>`;
+    }).join("");
+  });
+
+  document.getElementById("legs").innerHTML = LEGS.map(l => `
+    <div class="leg${l.main ? " main" : ""}">
+      <div class="d">${l.date}</div>
+      <div class="path">${l.from}<span>→</span>${l.to}</div>
+      <div class="carrier">${l.carrier}</div>
+      <div class="price">${l.price == null ? "TBC" : rand(l.price)}</div>
+    </div>`).join("");
+
+  const flightsTotal = 5800;
+  document.getElementById("tiers").innerHTML = TIERS.map(t => {
+    const rows = Object.entries(t.picks).map(([city, id]) => {
+      const s = find(city, id);
+      return [`${CITY_NAMES[city]} · ${s.name}`, s.price];
+    });
+    rows.push(["Flights · Ethiopian Airlines", flightsTotal]);
+    const total = rows.reduce((a, r) => a + r[1], 0);
+    return `<div class="tier ${t.key}">
+      <div class="label">${t.label}</div>
+      <div class="total">${rand(total)}<small>per person</small></div>
+      <ul>${rows.map(r => `<li><span>${r[0]}</span><span>${rand(r[1])}</span></li>`).join("")}</ul>
+      <div class="group">For two: <b>${rand(total * 2)}</b> · excludes island transfers</div>
+    </div>`;
+  }).join("");
+
+  const slides = [...document.querySelectorAll(".slide")];
+  const dots = document.getElementById("dots");
+  dots.innerHTML = slides.map(() => "<i></i>").join("");
+  const dotEls = [...dots.children];
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  let cur = 0;
+
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (i !== cur) slides[i].scrollTop = 0;
+    slides.forEach((s, j) => {
+      s.classList.toggle("active", j === i);
+      s.classList.toggle("prev", j < i);
+      s.setAttribute("aria-hidden", j !== i);
+    });
+    dotEls.forEach((d, j) => d.classList.toggle("on", j === i));
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === slides.length - 1;
+    document.getElementById("progress").style.width = `${((i + 1) / slides.length) * 100}%`;
+    document.getElementById("counter").textContent = `${String(i + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+    cur = i;
+    history.replaceState(null, "", `#${i + 1}`);
+  }
+
+  dotEls.forEach((d, i) => d.addEventListener("click", () => go(i)));
+  prevBtn.onclick = () => go(cur - 1);
+  nextBtn.onclick = () => go(cur + 1);
+
+  document.addEventListener("keydown", e => {
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(slides.length - 1);
+    else if (e.key.toLowerCase() === "f" && document.documentElement.requestFullscreen) {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+
+  let tx = null, ty = null, t0 = 0;
+  document.addEventListener("touchstart", e => {
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY; t0 = Date.now();
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    const fast = Date.now() - t0 < 400;
+    if (Math.abs(dx) > (fast ? 30 : 60) && Math.abs(dx) > Math.abs(dy) * 1.3) go(cur + (dx < 0 ? 1 : -1));
+    tx = null;
+  });
+
+  cur = -1;
+  go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
